@@ -776,6 +776,66 @@ static void dummy_free_handler(void *data)
     (void)data; /* do nothing */
 }
 
+static void free_ascii_float_mapping_handler(void *data)
+{
+    coda_ascii_float_mapping_delete((coda_ascii_float_mapping *)data);
+}
+
+static void free_ascii_integer_mapping_handler(void *data)
+{
+    coda_ascii_integer_mapping_delete((coda_ascii_integer_mapping *)data);
+}
+
+static void free_conversion_handler(void *data)
+{
+    coda_conversion_delete((coda_conversion *)data);
+}
+
+static void free_detection_rule_handler(void *data)
+{
+    coda_detection_rule_delete((coda_detection_rule *)data);
+}
+
+static void free_detection_rule_entry_handler(void *data)
+{
+    coda_detection_rule_entry_delete((coda_detection_rule_entry *)data);
+}
+
+static void free_expression_handler(void *data)
+{
+    coda_expression_delete((coda_expression *)data);
+}
+
+static void free_product_class_handler(void *data)
+{
+    coda_product_class_delete((coda_product_class *)data);
+}
+
+static void free_product_definition_handler(void *data)
+{
+    coda_product_definition_delete((coda_product_definition *)data);
+}
+
+static void free_product_type_handler(void *data)
+{
+    coda_product_type_delete((coda_product_type *)data);
+}
+
+static void free_product_variable_handler(void *data)
+{
+    coda_product_variable_delete((coda_product_variable *)data);
+}
+
+static void free_type_record_field_handler(void *data)
+{
+    coda_type_record_field_delete((coda_type_record_field *)data);
+}
+
+static void free_type_handler(void *data)
+{
+    coda_type_release((coda_type *)data);
+}
+
 static int dummy_init(parser_info *info, const char **attr)
 {
     (void)info;
@@ -826,7 +886,7 @@ static int bool_expression_init(parser_info *info, const char **attr)
     (void)attr;
 
     info->node->expect_char_data = 1;
-    info->node->free_data = (free_data_handler)coda_expression_delete;
+    info->node->free_data = free_expression_handler;
     info->node->finalise_element = bool_expression_finalise;
 
     return 0;
@@ -875,7 +935,7 @@ static int integer_expression_init(parser_info *info, const char **attr)
     (void)attr;
 
     info->node->expect_char_data = 1;
-    info->node->free_data = (free_data_handler)coda_expression_delete;
+    info->node->free_data = free_expression_handler;
     info->node->finalise_element = integer_expression_finalise;
 
     return 0;
@@ -935,7 +995,7 @@ static int integer_constant_or_expression_init(parser_info *info, const char **a
     (void)attr;
 
     info->node->expect_char_data = 1;
-    info->node->free_data = (free_data_handler)coda_expression_delete;
+    info->node->free_data = free_expression_handler;
     info->node->finalise_element = integer_constant_or_expression_finalise;
 
     return 0;
@@ -996,7 +1056,7 @@ static int optional_integer_constant_or_expression_init(parser_info *info, const
     (void)attr;
 
     info->node->expect_char_data = 1;
-    info->node->free_data = (free_data_handler)coda_expression_delete;
+    info->node->free_data = free_expression_handler;
     info->node->finalise_element = optional_integer_constant_or_expression_finalise;
 
     return 0;
@@ -1155,7 +1215,7 @@ static int void_expression_init(parser_info *info, const char **attr)
     (void)attr;
 
     info->node->expect_char_data = 1;
-    info->node->free_data = (free_data_handler)coda_expression_delete;
+    info->node->free_data = free_expression_handler;
     info->node->finalise_element = void_expression_finalise;
 
     return 0;
@@ -1209,7 +1269,7 @@ static int xml_root_init(parser_info *info, const char **attr)
         coda_set_error(CODA_ERROR_DATA_DEFINITION, "attribute 'namexml' not allowed for xml root record");
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_record_new(coda_format_xml);
 
     if (handle_name_attribute_for_type(info, attr) != 0)
@@ -1262,7 +1322,7 @@ static int cd_array_init(parser_info *info, const char **attr)
         return -1;
     }
 
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_array_new(info->node->format);
     if (info->node->data == NULL)
     {
@@ -1290,7 +1350,7 @@ static int cd_ascii_line_init(parser_info *info, const char **attr)
         return -1;
     }
 
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_text_new(info->node->format);
     if (info->node->data == NULL)
     {
@@ -1317,7 +1377,7 @@ static int cd_ascii_line_separator_init(parser_info *info, const char **attr)
         return -1;
     }
 
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_text_new(info->node->format);
     if (info->node->data == NULL)
     {
@@ -1344,7 +1404,7 @@ static int cd_ascii_white_space_init(parser_info *info, const char **attr)
         return -1;
     }
 
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_text_new(info->node->format);
     if (info->node->data == NULL)
     {
@@ -1455,7 +1515,7 @@ static int cd_attribute_init(parser_info *info, const char **attr)
         return -1;
     }
     real_name = get_attribute_value(attr, "real_name");
-    info->node->free_data = (free_data_handler)coda_type_record_field_delete;
+    info->node->free_data = free_type_record_field_handler;
     if (info->node->format == coda_format_xml && real_name == NULL)
     {
         char *field_name;
@@ -1512,7 +1572,7 @@ static int cd_complex_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_complex_new(info->node->format);
     if (info->node->data == NULL)
     {
@@ -1591,7 +1651,7 @@ static int cd_conversion_init(parser_info *info, const char **attr)
         }
     }
 
-    info->node->free_data = (free_data_handler)coda_conversion_delete;
+    info->node->free_data = free_conversion_handler;
     info->node->data = coda_conversion_new(numerator, denominator, offset, invalid);
     register_sub_element(info->node, element_cd_unit, string_data_init, cd_conversion_set_unit);
 
@@ -1617,7 +1677,7 @@ static int cd_detection_rule_init(parser_info *info, const char **attr)
 {
     (void)attr;
 
-    info->node->free_data = (free_data_handler)coda_detection_rule_delete;
+    info->node->free_data = free_detection_rule_handler;
     info->node->data = coda_detection_rule_new();
     if (info->node->data == NULL)
     {
@@ -1700,7 +1760,7 @@ static int cd_field_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_record_field_delete;
+    info->node->free_data = free_type_record_field_handler;
     info->node->data = coda_type_record_field_new(name);
     if (info->node->data == NULL)
     {
@@ -1778,7 +1838,7 @@ static int cd_float_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_number_new(info->node->format, coda_real_class);
     if (info->node->data == NULL)
     {
@@ -1855,7 +1915,7 @@ static int cd_integer_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_number_new(info->node->format, coda_integer_class);
     if (info->node->data == NULL)
     {
@@ -1890,7 +1950,7 @@ static int cd_named_type_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     assert(info->product_class != NULL);
     if (get_named_type(info, id, &type) != 0)
     {
@@ -2005,7 +2065,7 @@ static int cd_mapping_init(parser_info *info, const char **attr)
             coda_set_error(CODA_ERROR_DATA_DEFINITION, "invalid 'value' attribute integer value '%s'", value_string);
             return -1;
         }
-        info->node->free_data = (free_data_handler)coda_ascii_integer_mapping_delete;
+        info->node->free_data = free_ascii_integer_mapping_handler;
         info->node->data = coda_ascii_integer_mapping_new(ascii_string, value);
         if (info->node->data == NULL)
         {
@@ -2033,7 +2093,7 @@ static int cd_mapping_init(parser_info *info, const char **attr)
             coda_set_error(CODA_ERROR_DATA_DEFINITION, "invalid 'value' attribute float value '%s'", value_string);
             return -1;
         }
-        info->node->free_data = (free_data_handler)coda_ascii_float_mapping_delete;
+        info->node->free_data = free_ascii_float_mapping_handler;
         info->node->data = coda_ascii_float_mapping_new(ascii_string, value);
         if (info->node->data == NULL)
         {
@@ -2437,7 +2497,7 @@ static int cd_match_data_init(parser_info *info, const char **attr)
     coda_expression *expr;
     char *string_value;
 
-    info->node->free_data = (free_data_handler)coda_detection_rule_entry_delete;
+    info->node->free_data = free_detection_rule_entry_handler;
 
     offset_string = get_attribute_value(attr, "offset");
     path = get_attribute_value(attr, "path");
@@ -2542,7 +2602,7 @@ static int cd_match_expression_init(parser_info *info, const char **attr)
 
     path = get_attribute_value(attr, "path");
 
-    info->node->free_data = (free_data_handler)coda_detection_rule_entry_delete;
+    info->node->free_data = free_detection_rule_entry_handler;
     info->node->data = coda_detection_rule_entry_new(path);
     if (info->node->data == NULL)
     {
@@ -2640,7 +2700,7 @@ static int cd_match_filename_init(parser_info *info, const char **attr)
         return -1;
     }
 
-    info->node->free_data = (free_data_handler)coda_detection_rule_entry_delete;
+    info->node->free_data = free_detection_rule_entry_handler;
     info->node->data = coda_detection_rule_entry_new(NULL);
     if (info->node->data == NULL)
     {
@@ -2680,7 +2740,7 @@ static int cd_match_size_init(parser_info *info, const char **attr)
     coda_expression *expr;
     char *string_value;
 
-    info->node->free_data = (free_data_handler)coda_detection_rule_entry_delete;
+    info->node->free_data = free_detection_rule_entry_handler;
     info->node->data = coda_detection_rule_entry_new(NULL);
     if (info->node->data == NULL)
     {
@@ -2839,7 +2899,7 @@ static int cd_product_class_init(parser_info *info, const char **attr)
         }
     }
 
-    info->node->free_data = (free_data_handler)coda_product_class_delete;
+    info->node->free_data = free_product_class_handler;
     info->product_class = coda_product_class_new(name);
     if (info->product_class == NULL)
     {
@@ -2946,7 +3006,7 @@ static int cd_product_definition_init(parser_info *info, const char **attr)
         coda_set_error(CODA_ERROR_DATA_DEFINITION, "invalid 'version' attribute value '%s'", version_string);
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_product_definition_delete;
+    info->node->free_data = free_product_definition_handler;
     info->product_definition = coda_product_definition_new(id, info->node->format, version);
     if (info->product_definition == NULL)
     {
@@ -3053,7 +3113,7 @@ static int cd_product_type_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_product_type_delete;
+    info->node->free_data = free_product_type_handler;
     info->node->data = coda_product_type_new(name);
     if (info->node->data == NULL)
     {
@@ -3104,7 +3164,7 @@ static int cd_product_variable_init(parser_info *info, const char **attr)
         return -1;
     }
 
-    info->node->free_data = (free_data_handler)coda_product_variable_delete;
+    info->node->free_data = free_product_variable_handler;
     info->node->data = coda_product_variable_new(name);
     if (info->node->data == NULL)
     {
@@ -3152,7 +3212,7 @@ static int cd_raw_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_raw_new(info->node->format);
     if (info->node->data == NULL)
     {
@@ -3193,7 +3253,7 @@ static int cd_record_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_record_new(info->node->format);
     if (info->node->data == NULL)
     {
@@ -3257,7 +3317,7 @@ static int cd_scale_factor_init(parser_info *info, const char **attr)
         coda_set_error(CODA_ERROR_DATA_DEFINITION, "attribute 'namexml' not allowed for ScaleFactor");
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
 
     register_type_elements(info->node, cd_scale_factor_set_type);
     info->node->finalise_element = cd_scale_factor_finalise;
@@ -3294,7 +3354,7 @@ static int cd_text_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_text_new(info->node->format);
     if (info->node->data == NULL)
     {
@@ -3610,7 +3670,7 @@ static int cd_time_init(parser_info *info, const char **attr)
         return -1;
     }
 
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_time_new(info->node->format, expr);
     if (info->node->data == NULL)
     {
@@ -3679,7 +3739,7 @@ static int cd_type_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     /* create dummy type where a description and attributes can be stored */
     info->node->data = coda_type_text_new(info->node->format);
     if (info->node->data == NULL)
@@ -3733,7 +3793,7 @@ static int cd_union_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_union_new(info->node->format);
     if (info->node->data == NULL)
     {
@@ -3791,7 +3851,7 @@ static int cd_vsf_integer_init(parser_info *info, const char **attr)
     {
         return -1;
     }
-    info->node->free_data = (free_data_handler)coda_type_release;
+    info->node->free_data = free_type_handler;
     info->node->data = coda_type_vsf_integer_new(info->node->format);
     if (info->node->data == NULL)
     {
